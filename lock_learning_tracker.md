@@ -4,7 +4,7 @@
 - **專案路徑**：`D:\LockMastery`
 - **當前背景**：從零開始系統性學習鎖與併發控制（目標：透徹原理、精通選型、具備 Code Review 與實務併發風險鑑識力）
 - **建立日期**：2026-11-30
-- **當前總進度**：`🔥 第二篇：資料庫實戰篇 — Stage 4 解鎖！（Stage 1~3 基礎覺醒篇已全數通關）`
+- **當前總進度**：`🔥 第二篇：資料庫實戰篇 — Stage 4 已通關 (90/100)，解鎖 Stage 5：悲觀鎖實戰 (UPDLOCK / HOLDLOCK / READPAST)！`
 
 > 💡 **雙模式自由切換**：在對話中隨時輸入「**切換診斷模式**」即可直接進入「併發 Code Review 考官對練（方案 B）」；輸入「**回到闖關模式**」即可繼續階段任務（方案 A）。
 
@@ -17,8 +17,8 @@
 | **階段 1** | 併發災難覺醒 (Why Locks?) | ✅ **已通關** | 重現 Lost Update 與 Check-Then-Act 超賣、說清楚原子性與臨界區間 | 100 / 100 |
 | **階段 2** | C# 記憶體鎖家族圖譜 (In-Process Locks) | ✅ **已通關** | `lock` / `SemaphoreSlim` / `ReaderWriterLockSlim` / `Interlocked` 實作與避坑 | 90 / 100 |
 | **階段 3** | 死鎖與鎖效能陷阱 (Deadlock & Pitfalls) | ✅ **已通關** | 親手重現並解開 AB-BA 死鎖、識別鎖住 I/O 災難、細粒度 Per-Key Lock 優化 | 85 / 100 |
-| **階段 4** | SQL Server 鎖種類與隔離級別 (DB Locks & Isolation) | 🔥 **進行中** | 熟記 `S/X/U/I/Range` 相容表、五大隔離級別與 `NOLOCK` 釀禍本質 | 待考核 |
-| **階段 5** | 悲觀鎖實戰 (`UPDLOCK / HOLDLOCK / READPAST`) | ⏳ **待解鎖** | 徹底吃透取號碰撞防呆、索引對鎖粒度影響、防超收與多 Worker 搶單 | 待考核 |
+| **階段 4** | SQL Server 鎖種類與隔離級別 (DB Locks & Isolation) | ✅ **已通關** | 熟記 `S/X/U/I/Range` 相容表、五大隔離級別與 `NOLOCK` 釀禍本質 | 90 / 100 |
+| **階段 5** | 悲觀鎖實戰 (`UPDLOCK / HOLDLOCK / READPAST`) | 🔥 **進行中** | 徹底吃透取號碰撞防呆、索引對鎖粒度影響、防超收與多 Worker 搶單 | 待考核 |
 | **階段 6** | 樂觀鎖、CAS 原子更新與鎖策略選型 (Optimistic & CAS) | ⏳ **待解鎖** | 實作 `Version` 樂觀鎖與單句 CAS 更新、建立精準選型決策樹 | 待考核 |
 | **階段 7** | 多機部署、分散式鎖與冪等防禦 (Distributed & Idempotency) | ⏳ **待解鎖** | 識破單機鎖多機失效、善用 DB `UNIQUE` / `sp_getapplock` / Redis 鎖與冪等鍵 | 待考核 |
 | **階段 8** | 終極實戰考核：併發風險鑑識與 Code Review 診斷官 | ⏳ **待解鎖** | 獨立審查 6 大實務系統案例，精準判斷「有無問題／該不該鎖／怎麼鎖」 | 待考核 |
@@ -74,14 +74,16 @@
 ## 📝 階段四：SQL Server 鎖種類與隔離級別 (DB Locks & Isolation)
 
 ### 學習里程碑
-- [ ] 任務 4.1：認識 SQL Server 五大基礎鎖 —— 共享鎖（`S`）、獨佔鎖（`X`）、更新鎖（`U`）、意向鎖（`IS/IX`）、範圍鎖（`Key-Range`）與鎖相容矩陣
-- [ ] 任務 4.2：看懂交易的四大讀取異常 —— 髒讀（Dirty Read）、不可重複讀（Non-Repeatable Read）、幻讀（Phantom Read）、遺失更新（Lost Update）
-- [ ] 任務 4.3：五大隔離級別全景 —— `READ UNCOMMITTED (NOLOCK)`、`READ COMMITTED`、`REPEATABLE READ`、`SERIALIZABLE` 與 `RCSI / SNAPSHOT`
-- [ ] 任務 4.4：深度解剖 `WITH (NOLOCK)` —— 什麼時候可以用（純容忍誤差的統計報表）、什麼時候絕對禁止（取號、算餘額、扣庫存、檢核剩餘量）
-- [ ] 任務 4.5：階段四晉級考核 —— 依業務情境指定隔離級別並推演兩個同時執行的 SQL Session 是否阻塞或死鎖
+- [x] 任務 4.1：認識 SQL Server 五大基礎鎖 —— 共享鎖（`S`）、獨佔鎖（`X`）、更新鎖（`U`）、意向鎖（`IS/IX`）、範圍鎖（`Key-Range`）與鎖相容矩陣
+- [x] 任務 4.2：看懂交易的四大讀取異常 —— 髒讀（Dirty Read）、不可重複讀（Non-Repeatable Read）、幻讀（Phantom Read）、遺失更新（Lost Update）
+- [x] 任務 4.3：五大隔離級別全景 —— `READ UNCOMMITTED (NOLOCK)`、`READ COMMITTED`、`REPEATABLE READ`、`SERIALIZABLE` 與 `RCSI / SNAPSHOT`
+- [x] 任務 4.4：深度解剖 `WITH (NOLOCK)` —— 什麼時候可以用（純容忍誤差的統計報表）、什麼時候絕對禁止（取號、算餘額、扣庫存、檢核剩餘量）
+- [x] 任務 4.5：階段四晉級考核 —— 依業務情境指定隔離級別並推演兩個同時執行的 SQL Session 是否阻塞或死鎖
 
 ### 答辯與評估記錄
-*(待解鎖)*
+- **2026-12-01（任務 4.1 ~ 4.2）**：學員精準掌握 `U` 鎖與 `S` 相容、與 `U` 互斥的鎖相容矩陣推演；並釐清「讀到已 `COMMIT` 的新插入資料列」屬於**幻讀（Phantom Read）**而非髒讀，且須透過 **`Key-Range` 範圍鎖**才能鎖住尚未存在的空隙。進入任務 4.3 & 4.4！
+- **2026-12-01（任務 4.3 ~ 4.4）**：學員正確推演出預設 `READ COMMITTED` 下 `SELECT` 會因 `S` 與 `X` 鎖衝突而被未提交的 `UPDATE` 阻塞等待；並準確辨識出採購轉收貨檢核剩餘量（查詢 X）絕對禁止使用 `WITH (NOLOCK)`。進入任務 4.5 晉級考核！
+- **2026-12-01（任務 4.5 晉級考核 — 90/100）**：學員精準推演出 `REPEATABLE READ` 先讀後改會導致升級死鎖、`UPDLOCK` 可改為依序排隊；並正確選出 `SNAPSHOT` 應對長報表不阻塞前台寫入，以及辨識 `NOLOCK` 造成信用額度髒讀誤放行的風險。Stage 4 通關，解鎖 Stage 5！
 
 ---
 
