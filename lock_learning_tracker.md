@@ -4,7 +4,7 @@
 - **專案路徑**：`D:\LockMastery`
 - **當前背景**：從零開始系統性學習鎖與併發控制（目標：透徹原理、精通選型、具備 Code Review 與實務併發風險鑑識力）
 - **建立日期**：2026-11-30
-- **當前總進度**：`🔥 基礎覺醒篇：Stage 2 進行中（任務 2.1 ~ 2.2 已完成，進入任務 2.3 & 2.4！）`
+- **當前總進度**：`🔥 資料庫實戰篇：Stage 3 通關 (98/100)！第一篇基礎覺醒全破，Stage 4 進行中（任務 4.1 就緒）`
 
 > 💡 **雙模式自由切換**：在對話中隨時輸入「**切換診斷模式**」即可直接進入「併發 Code Review 考官對練（方案 B）」；輸入「**回到闖關模式**」即可繼續階段任務（方案 A）。
 
@@ -15,9 +15,9 @@
 | 階段 | 名稱 | 狀態 | 核心驗收標準 | 通關考驗分數 |
 | :--- | :--- | :---: | :--- | :---: |
 | **階段 1** | 併發災難覺醒 (Why Locks?) | ✅ **已通關** | 重現 Lost Update 與 Check-Then-Act 超賣、說清楚原子性與臨界區間 | 100 / 100 |
-| **階段 2** | C# 記憶體鎖家族圖譜 (In-Process Locks) | 🔥 **進行中** | `lock` / `SemaphoreSlim` / `ReaderWriterLockSlim` / `Interlocked` 實作與避坑 | 待考核 |
-| **階段 3** | 死鎖與鎖效能陷阱 (Deadlock & Pitfalls) | ⏳ **待解鎖** | 親手重現並解開 AB-BA 死鎖、識別鎖住 I/O 災難、細粒度 Per-Key Lock 優化 | 待考核 |
-| **階段 4** | SQL Server 鎖種類與隔離級別 (DB Locks & Isolation) | ⏳ **待解鎖** | 熟記 `S/X/U/I/Range` 相容表、五大隔離級別與 `NOLOCK` 釀禍本質 | 待考核 |
+| **階段 2** | C# 記憶體鎖家族圖譜 (In-Process Locks) | ✅ **已通關** | `lock` / `SemaphoreSlim` / `ReaderWriterLockSlim` / `Interlocked` 實作與避坑 | 100 / 100 |
+| **階段 3** | 死鎖與鎖效能陷阱 (Deadlock & Pitfalls) | ✅ **已通關** | 親手重現並解開 AB-BA 死鎖、識別鎖住 I/O 災難、細粒度 Per-Key Lock 優化 | 98 / 100 |
+| **階段 4** | SQL Server 鎖種類與隔離級別 (DB Locks & Isolation) | 🔥 **進行中** | 熟記 `S/X/U/I/Range` 相容表、五大隔離級別與 `NOLOCK` 釀禍本質 | 待考核 |
 | **階段 5** | 悲觀鎖實戰 (`UPDLOCK / HOLDLOCK / READPAST`) | ⏳ **待解鎖** | 徹底吃透取號碰撞防呆、索引對鎖粒度影響、防超收與多 Worker 搶單 | 待考核 |
 | **階段 6** | 樂觀鎖、CAS 原子更新與鎖策略選型 (Optimistic & CAS) | ⏳ **待解鎖** | 實作 `Version` 樂觀鎖與單句 CAS 更新、建立精準選型決策樹 | 待考核 |
 | **階段 7** | 多機部署、分散式鎖與冪等防禦 (Distributed & Idempotency) | ⏳ **待解鎖** | 識破單機鎖多機失效、善用 DB `UNIQUE` / `sp_getapplock` / Redis 鎖與冪等鍵 | 待考核 |
@@ -44,26 +44,28 @@
 ### 學習里程碑
 - [x] 任務 2.1：最經典的互斥鎖 `lock (Monitor)` —— 修復階段一的兩個災難，並理解為何嚴禁 `lock(this)`、`lock("string")`、`lock(typeof(...))`
 - [x] 任務 2.2：非同步世界的救星 `SemaphoreSlim` —— 理解為何 `lock` 不能包 `await`，用 `WaitAsync()` + `try/finally` 安全釋放鎖
-- [ ] 任務 2.3：讀多寫少專用 `ReaderWriterLockSlim` —— 讀讀共享、讀寫互斥、寫寫互斥的實務場景（如本機設定快取刷新）
-- [ ] 任務 2.4：無鎖原子操作 `Interlocked` —— 用硬體級 CAS（`Interlocked.Increment` / `CompareExchange`）取代重鎖做計數器
-- [ ] 任務 2.5：階段二晉級考核 —— 4 種記憶體鎖選型對決與常見誤用排錯
+- [x] 任務 2.3：讀多寫少專用 `ReaderWriterLockSlim` —— 讀讀共享、讀寫互斥、寫寫互斥的實務場景（如本機設定快取刷新）
+- [x] 任務 2.4：無鎖原子操作 `Interlocked` —— 用硬體級 CAS（`Interlocked.Increment` / `CompareExchange`）取代重鎖做計數器
+- [x] 任務 2.5：階段二晉級考核 —— 4 種記憶體鎖選型對決與常見誤用排錯
 
 ### 答辯與評估記錄
 - **2026-11-30（任務 2.1 ~ 2.2）**：學員精準指出 `lock(_lockKey)` 同時踩中 **String Interning 全域碰撞（且非 `readonly`）** 以及 **`Monitor` 強綁定 OS 執行緒 ID 無法跨 `await`（需改用 `SemaphoreSlim`）** 兩大地雷；並正確推演出省略 `try/finally` 釋放鎖時，一旦發生 Exception 會導致許可證無法歸還、所有後續請求永久卡死（Lock Starvation）。已透過互動視覺圖解強化記憶，進入任務 2.3 與 2.4！
+- **2026-12-01（任務 2.3 ~ 2.5 晉級考核 — 100/100）**：學員在深入追問 `Interlocked` 為何不能包辦全部場景後，徹底掌握四大鎖工具的邊界，並在 4 道選型題精準配對：`ReaderWriterLockSlim`（讀多寫少同步快取）、`Interlocked`（純計數器）、`SemaphoreSlim(1,1)`（含 `await` 的非同步關鍵流程）、`lock`（純記憶體 `Queue` 同步讀寫）。Stage 2 滿分通關，解鎖 Stage 3！
 
 ---
 
 ## 📝 階段三：死鎖與鎖效能陷阱 (Deadlock & Lock Pitfalls)
 
 ### 學習里程碑
-- [ ] 任務 3.1：親手製造「AB-BA 交叉死鎖（Deadlock）」—— 帳戶 A 轉給 B 同時 B 轉給 A，見證程式永久卡死
-- [ ] 任務 3.2：拆解死鎖四大必要條件，並用「固定加鎖順序（Lock Ordering）」與「逾時機制（Timeout）」徹底破局
-- [ ] 任務 3.3：效能殺手診斷 —— 為什麼「把 HTTP API / SMTP 寄信包在鎖裡面」會拖垮整台伺服器？
-- [ ] 任務 3.4：鎖粒度調校 —— 從「全域一把大鎖」重構為「Per-Key 細粒度鎖（不同採購單／不同帳戶互不阻塞）」
-- [ ] 任務 3.5：階段三晉級考核 —— 找出 3 段藏有死鎖或效能地雷的真實程式碼
+- [x] 任務 3.1：親手製造「AB-BA 交叉死鎖（Deadlock）」—— 帳戶 A 轉給 B 同時 B 轉給 A，見證程式永久卡死
+- [x] 任務 3.2：拆解死鎖四大必要條件，並用「固定加鎖順序（Lock Ordering）」與「逾時機制（Timeout）」徹底破局
+- [x] 任務 3.3：效能殺手診斷 —— 為什麼「把 HTTP API / SMTP 寄信包在鎖裡面」會拖垮整台伺服器？
+- [x] 任務 3.4：鎖粒度調校 —— 從「全域一把大鎖」重構為「Per-Key 細粒度鎖（不同採購單／不同帳戶互不阻塞）」
+- [x] 任務 3.5：階段三晉級考核 —— 找出 3 段藏有死鎖或效能地雷的真實程式碼
 
 ### 答辯與評估記錄
-*(待解鎖)*
+- **2026-12-01（任務 3.1 ~ 3.4）**：學員掌握了固定加鎖順序破除循環等待的本質（補充釐清 C# GC 會移動位址，字串 Key 應使用 `string.CompareOrdinal` 排序，並針對 `from == to` 提早返回以避免 `SemaphoreSlim` 不可重入自鎖），且精準指出無限增長的 `ConcurrentDictionary` Per-Key 鎖會造成記憶體洩漏（OOM）與查詢變慢。進入任務 3.5 晉級考核！
+- **2026-12-01（任務 3.5 晉級考核 — 98/100）**：學員準確揪出地雷 1 鎖內慢 I/O（並補充提醒同步 `.Wait()` 呼叫外部 API 亦須一併移出鎖外）、地雷 2 `_semA`/`_semB` 交叉等待死鎖與固定排序解法、地雷 3 鎖粒度過粗造成不相關請求陪等（並補充唯讀記憶體報表其實可直接免鎖或依 `companyId` 細粒度化）。第一篇基礎覺醒篇正式通關，解鎖 Stage 4！
 
 ---
 

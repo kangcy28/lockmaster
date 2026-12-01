@@ -6,10 +6,10 @@ namespace LockCoach
 {
     public class LearningState
     {
-        public int CurrentStage { get; set; } = 2;
-        public string StageName { get; set; } = "C# 記憶體鎖家族圖譜 (In-Process Locks)";
+        public int CurrentStage { get; set; } = 4;
+        public string StageName { get; set; } = "SQL Server 鎖種類與隔離級別 (DB Locks & Isolation)";
         public int CurrentTask { get; set; } = 1;
-        public string TaskTitle { get; set; } = "任務 2.1：最經典的互斥鎖 lock (Monitor) 與鎖對象四大禁忌";
+        public string TaskTitle { get; set; } = "任務 4.1：認識 SQL Server 五大基礎鎖 (S/X/U/IS/Key-Range) 與鎖相容矩陣";
         public string Language { get; set; } = "C# & SQL Server";
         public DateTime LastUpdated { get; set; } = DateTime.Now;
     }
@@ -107,14 +107,13 @@ namespace LockCoach
         private static void ShowChallenge()
         {
             Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("\n🎯 【當前挑戰題目：階段二 — C# 記憶體鎖家族圖譜 (In-Process Locks)】");
-            Console.WriteLine("請執行：dotnet run --project Stage2_InProcessLocksLab");
-            Console.WriteLine("並觀察四種記憶體鎖的實作與行為差異：");
-            Console.WriteLine("  1. 【實驗 2.1 — lock (Monitor)】：修復 Stage 1 計數器與同步搶庫存超賣。");
-            Console.WriteLine("  2. 【實驗 2.2 — SemaphoreSlim】：在含有 await 的非同步臨界區間中安全加鎖與 Release。");
-            Console.WriteLine("  3. 【實驗 2.3 — ReaderWriterLockSlim】：讀讀共享、讀寫互斥的快取更新模式。");
-            Console.WriteLine("  4. 【實驗 2.4 — Interlocked】：無鎖硬體級 CAS 原子計數器。");
-            Console.WriteLine("\n💡 跑完後，回到對話與 AI 助教討論任務 2.1～2.5！");
+            Console.WriteLine("\n🎯 【當前挑戰題目：階段四 — SQL Server 鎖種類與隔離級別 (DB Locks & Isolation)】");
+            Console.WriteLine("請查閱：Stage4_SqlLocksAndIsolationLab\\LabScripts.sql");
+            Console.WriteLine("並在 SQL Server (SSMS / Azure Data Studio) 開啟兩個查詢視窗模擬雙 Session 併發：");
+            Console.WriteLine("  1. 【五大基礎鎖】：觀察 S (共享)、X (獨佔)、U (更新)、IS/IX (意向)、Key-Range (範圍) 鎖相容性。");
+            Console.WriteLine("  2. 【四大讀取異常】：Dirty Read、Non-Repeatable Read、Phantom Read、Lost Update。");
+            Console.WriteLine("  3. 【NOLOCK 風險】：為什麼業務檢核（餘額、庫存、取號）絕對禁止 WITH (NOLOCK)？");
+            Console.WriteLine("\n💡 回到對話與 AI 助教討論任務 4.1～4.5！");
             Console.ResetColor();
         }
 
@@ -122,19 +121,19 @@ namespace LockCoach
         {
             Console.ForegroundColor = ConsoleColor.Magenta;
             Console.WriteLine("\n💡 【思考提示】");
-            Console.WriteLine("  - lock 對象永遠用 private static readonly object _lock = new();，嚴禁 lock(this)、lock(\"字串\")、lock(typeof(...))、lock(ValueType)。");
-            Console.WriteLine("  - lock 綁定「執行緒 ID」，遇到 await 可能會換執行緒回來，因此非同步必須改用 SemaphoreSlim(1, 1) + WaitAsync() + try/finally Release()。");
-            Console.WriteLine("  - 讀多寫少用 ReaderWriterLockSlim；純單純數字加減或交換狀態用 Interlocked 最輕量。");
+            Console.WriteLine("  - S 鎖跟 S 鎖相容（大家一起讀），但 S 鎖跟 X 鎖互斥；U 鎖則是為了防止『兩個交易同時 S 轉 X』而死鎖的過渡鎖。");
+            Console.WriteLine("  - WITH (NOLOCK) 本質上就是 READ UNCOMMITTED：不申請 S 鎖，連別人還沒 COMMIT（隨時可能 ROLLBACK）的髒資料都照讀不誤！");
+            Console.WriteLine("  - RCSI（Read Committed Snapshot Isolation）透過 tempdb 版本庫讓讀寫不互卡。");
             Console.ResetColor();
         }
 
         private static void ShowExam()
         {
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("\n🎓 【階段二晉級考核標準】");
-            Console.WriteLine("  1. 說清楚為何嚴禁 lock(this)、lock(\"string\")、lock(typeof(...)) 與非 readonly 變數。");
-            Console.WriteLine("  2. 說明為何 lock 不能包 await，以及 SemaphoreSlim 沒寫 try/finally 的後果。");
-            Console.WriteLine("  3. 在 4 種記憶體鎖選型情境題中，精準挑出最合適的工具並指出常見誤用地雷。");
+            Console.WriteLine("\n🎓 【階段四晉級考核標準】");
+            Console.WriteLine("  1. 熟記 S / X / U / IS / IX / Key-Range 鎖的相容矩陣。");
+            Console.WriteLine("  2. 分辨五大隔離級別分別會防住與放行哪些讀取異常。");
+            Console.WriteLine("  3. 能推演兩個同時執行的 SQL Session 在不同隔離級別下是否會阻塞或死鎖。");
             Console.ResetColor();
         }
 

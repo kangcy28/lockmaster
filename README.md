@@ -19,13 +19,13 @@
 | 階段 | 核心主題 | 驗收核心 | 狀態 |
 | :--- | :--- | :--- | :---: |
 | **Stage 1** | **併發災難覺醒 (Why Locks?)** | 親手重現 `count++` 遺失更新與 Check-Then-Act 超賣、理解原子性與臨界區間 | ✅ **已通關** |
-| **Stage 2** | **C# 記憶體鎖家族圖譜** | `lock (Monitor)`、`SemaphoreSlim`、`ReaderWriterLockSlim`、`Interlocked` 實作與選型 | 🔥 **進行中** |
-| **Stage 3** | **死鎖與鎖效能陷阱** | 親手製造與破解 AB-BA 死鎖、鎖住慢 I/O 災難、細粒度 Per-Key Lock 優化 | ⏳ **待解鎖** |
+| **Stage 2** | **C# 記憶體鎖家族圖譜** | `lock (Monitor)`、`SemaphoreSlim`、`ReaderWriterLockSlim`、`Interlocked` 實作與選型 | ✅ **已通關** |
+| **Stage 3** | **死鎖與鎖效能陷阱** | 親手製造與破解 AB-BA 死鎖、鎖住慢 I/O 災難、細粒度 Per-Key Lock 優化 | ✅ **已通關** |
 
 ### 第二篇：資料庫實戰篇 — SQL Server 鎖機制與選型心法（Stage 4 ~ 6）
 | 階段 | 核心主題 | 驗收核心 | 狀態 |
 | :--- | :--- | :--- | :---: |
-| **Stage 4** | **SQL Server 鎖種類與隔離級別** | `S / X / U / I / Key-Range` 相容矩陣、五大隔離級別、拆解 `WITH (NOLOCK)` 釀禍原理 | ⏳ **待解鎖** |
+| **Stage 4** | **SQL Server 鎖種類與隔離級別** | `S / X / U / I / Key-Range` 相容矩陣、五大隔離級別、拆解 `WITH (NOLOCK)` 釀禍原理 | 🔥 **進行中** |
 | **Stage 5** | **悲觀鎖實戰 (`UPDLOCK / HOLDLOCK / READPAST`)** | 剖析真實單號碰撞案例 (`Sys_DocNumberGen`)、索引對鎖粒度的致命影響、多 Worker 搶單 | ⏳ **待解鎖** |
 | **Stage 6** | **樂觀鎖、CAS 原子更新與選型決策** | `RowVersion / lastModifiedDate` 樂觀鎖、`WHERE qty >= @n` 條件更新、建立鎖選型矩陣 | ⏳ **待解鎖** |
 
@@ -56,11 +56,19 @@ LockMastery/
 │   ├── Program.cs
 │   └── Stage1_RaceConditionLab.csproj
 │
-└── Stage2_InProcessLocksLab/          # 階段二：C# 記憶體鎖家族圖譜實驗室
-    ├── Program.cs
-    └── Stage2_InProcessLocksLab.csproj
+├── Stage2_InProcessLocksLab/          # 階段二：C# 記憶體鎖家族圖譜實驗室
+│   ├── Program.cs
+│   └── Stage2_InProcessLocksLab.csproj
+│
+├── Stage3_DeadlockAndPitfallsLab/     # 階段三：死鎖與鎖效能陷阱實驗室
+│   ├── Program.cs
+│   └── Stage3_DeadlockAndPitfallsLab.csproj
+│
+└── Stage4_SqlLocksAndIsolationLab/    # 階段四：SQL Server 鎖種類與隔離級別實驗室
+    ├── README.md
+    └── LabScripts.sql
 ```
-*(後續 Stage 3 ~ Stage 8 的實戰實驗室專案將隨著闖關解鎖逐步建立)*
+*(後續 Stage 5 ~ Stage 8 的實戰實驗室專案將隨著闖關解鎖逐步建立)*
 
 ---
 
@@ -81,6 +89,9 @@ dotnet run --project LockCoach
 # 階段一：親眼見證併發災難
 dotnet run --project Stage1_RaceConditionLab
 
-# 階段二：C# 記憶體鎖家族圖譜 (當前階段)
+# 階段二：C# 記憶體鎖家族圖譜
 dotnet run --project Stage2_InProcessLocksLab
+
+# 階段三：死鎖與鎖效能陷阱 (當前階段)
+dotnet run --project Stage3_DeadlockAndPitfallsLab
 ```
