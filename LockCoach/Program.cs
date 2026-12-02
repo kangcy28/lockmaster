@@ -6,10 +6,10 @@ namespace LockCoach
 {
     public class LearningState
     {
-        public int CurrentStage { get; set; } = 4;
-        public string StageName { get; set; } = "SQL Server 鎖種類與隔離級別 (DB Locks & Isolation)";
+        public int CurrentStage { get; set; } = 5;
+        public string StageName { get; set; } = "悲觀鎖實戰 (UPDLOCK / HOLDLOCK / READPAST)";
         public int CurrentTask { get; set; } = 1;
-        public string TaskTitle { get; set; } = "任務 4.1：認識 SQL Server 五大基礎鎖 (S/X/U/IS/Key-Range) 與鎖相容矩陣";
+        public string TaskTitle { get; set; } = "任務 5.1：還原 Sys_DocNumberGen 取號碰撞與 UPDLOCK/HOLDLOCK 原理";
         public string Language { get; set; } = "C# & SQL Server";
         public DateTime LastUpdated { get; set; } = DateTime.Now;
     }
@@ -107,13 +107,14 @@ namespace LockCoach
         private static void ShowChallenge()
         {
             Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("\n🎯 【當前挑戰題目：階段四 — SQL Server 鎖種類與隔離級別 (DB Locks & Isolation)】");
-            Console.WriteLine("請查閱：Stage4_SqlLocksAndIsolationLab\\LabScripts.sql");
-            Console.WriteLine("並在 SQL Server (SSMS / Azure Data Studio) 開啟兩個查詢視窗模擬雙 Session 併發：");
-            Console.WriteLine("  1. 【五大基礎鎖】：觀察 S (共享)、X (獨佔)、U (更新)、IS/IX (意向)、Key-Range (範圍) 鎖相容性。");
-            Console.WriteLine("  2. 【四大讀取異常】：Dirty Read、Non-Repeatable Read、Phantom Read、Lost Update。");
-            Console.WriteLine("  3. 【NOLOCK 風險】：為什麼業務檢核（餘額、庫存、取號）絕對禁止 WITH (NOLOCK)？");
-            Console.WriteLine("\n💡 回到對話與 AI 助教討論任務 4.1～4.5！");
+            Console.WriteLine("\n🎯 【當前挑戰題目：階段五 — 悲觀鎖實戰 (UPDLOCK / HOLDLOCK / READPAST)】");
+            Console.WriteLine("請查閱：Stage5_PessimisticLocksLab\\LabScripts.sql");
+            Console.WriteLine("掌握四大實戰悲觀鎖組合技：");
+            Console.WriteLine("  1. 【取號防碰撞】：SELECT ... WITH (UPDLOCK, HOLDLOCK) 為何能同時防死鎖與防換日首筆重複？");
+            Console.WriteLine("  2. 【索引對鎖粒度影響】：沒有索引時，UPDLOCK + HOLDLOCK 如何從行鎖退化成整張表鎖死？");
+            Console.WriteLine("  3. 【防超收與防覆寫】：WITH (UPDLOCK, ROWLOCK) 鎖定來源明細列 + UNIQUE 約束兜底。");
+            Console.WriteLine("  4. 【多 Worker 搶單】：WITH (UPDLOCK, READPAST) 如何讓多實例背景排程不卡死又不重領？");
+            Console.WriteLine("\n💡 回到對話與 AI 助教討論任務 5.1～5.5！");
             Console.ResetColor();
         }
 
@@ -121,19 +122,19 @@ namespace LockCoach
         {
             Console.ForegroundColor = ConsoleColor.Magenta;
             Console.WriteLine("\n💡 【思考提示】");
-            Console.WriteLine("  - S 鎖跟 S 鎖相容（大家一起讀），但 S 鎖跟 X 鎖互斥；U 鎖則是為了防止『兩個交易同時 S 轉 X』而死鎖的過渡鎖。");
-            Console.WriteLine("  - WITH (NOLOCK) 本質上就是 READ UNCOMMITTED：不申請 S 鎖，連別人還沒 COMMIT（隨時可能 ROLLBACK）的髒資料都照讀不誤！");
-            Console.WriteLine("  - RCSI（Read Committed Snapshot Isolation）透過 tempdb 版本庫讓讀寫不互卡。");
+            Console.WriteLine("  - UPDLOCK 只鎖『已經存在』的列；如果當天第一筆取號資料還不存在，必須加上 HOLDLOCK (SERIALIZABLE) 鎖住不存在的範圍！");
+            Console.WriteLine("  - 永遠要為 WHERE 條件建立對應索引，否則 SQL Server 找不到索引鍵可鎖，只能把整張表鎖起來！");
+            Console.WriteLine("  - READPAST 會直接跳過已被別人鎖住的列，是背景 Worker 搶單佇列的神器。");
             Console.ResetColor();
         }
 
         private static void ShowExam()
         {
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("\n🎓 【階段四晉級考核標準】");
-            Console.WriteLine("  1. 熟記 S / X / U / IS / IX / Key-Range 鎖的相容矩陣。");
-            Console.WriteLine("  2. 分辨五大隔離級別分別會防住與放行哪些讀取異常。");
-            Console.WriteLine("  3. 能推演兩個同時執行的 SQL Session 在不同隔離級別下是否會阻塞或死鎖。");
+            Console.WriteLine("\n🎓 【階段五晉級考核標準】");
+            Console.WriteLine("  1. 解釋 Sys_DocNumberGen 取號碰撞成因與 UPDLOCK + HOLDLOCK + 索引缺一不可的理由。");
+            Console.WriteLine("  2. 說明為何不能用 Upsert 覆寫來掩蓋併發衝突，而應保留 UNIQUE 約束防線。");
+            Console.WriteLine("  3. 針對 4 個資料庫寫入場景，寫出精準的鎖 Hint 與索引設計。");
             Console.ResetColor();
         }
 
