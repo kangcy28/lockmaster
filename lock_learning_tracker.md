@@ -4,7 +4,7 @@
 - **專案路徑**：`D:\LockMastery`
 - **當前背景**：從零開始系統性學習鎖與併發控制（目標：透徹原理、精通選型、具備 Code Review 與實務併發風險鑑識力）
 - **建立日期**：2026-11-30
-- **當前總進度**：`🔥 第二篇：資料庫實戰篇 — Stage 4 已通關 (90/100)，解鎖 Stage 5：悲觀鎖實戰 (UPDLOCK / HOLDLOCK / READPAST)！`
+- **當前總進度**：`🔥 第二篇：資料庫實戰篇 — Stage 5 已通關 (95/100)，解鎖 Stage 6：樂觀鎖、CAS 原子更新與鎖策略選型！`
 
 > 💡 **雙模式自由切換**：在對話中隨時輸入「**切換診斷模式**」即可直接進入「併發 Code Review 考官對練（方案 B）」；輸入「**回到闖關模式**」即可繼續階段任務（方案 A）。
 
@@ -18,8 +18,8 @@
 | **階段 2** | C# 記憶體鎖家族圖譜 (In-Process Locks) | ✅ **已通關** | `lock` / `SemaphoreSlim` / `ReaderWriterLockSlim` / `Interlocked` 實作與避坑 | 90 / 100 |
 | **階段 3** | 死鎖與鎖效能陷阱 (Deadlock & Pitfalls) | ✅ **已通關** | 親手重現並解開 AB-BA 死鎖、識別鎖住 I/O 災難、細粒度 Per-Key Lock 優化 | 85 / 100 |
 | **階段 4** | SQL Server 鎖種類與隔離級別 (DB Locks & Isolation) | ✅ **已通關** | 熟記 `S/X/U/I/Range` 相容表、五大隔離級別與 `NOLOCK` 釀禍本質 | 90 / 100 |
-| **階段 5** | 悲觀鎖實戰 (`UPDLOCK / HOLDLOCK / READPAST`) | 🔥 **進行中** | 徹底吃透取號碰撞防呆、索引對鎖粒度影響、防超收與多 Worker 搶單 | 待考核 |
-| **階段 6** | 樂觀鎖、CAS 原子更新與鎖策略選型 (Optimistic & CAS) | ⏳ **待解鎖** | 實作 `Version` 樂觀鎖與單句 CAS 更新、建立精準選型決策樹 | 待考核 |
+| **階段 5** | 悲觀鎖實戰 (`UPDLOCK / HOLDLOCK / READPAST`) | ✅ **已通關** | 徹底吃透取號碰撞防呆、索引對鎖粒度影響、防超收與多 Worker 搶單 | 95 / 100 |
+| **階段 6** | 樂觀鎖、CAS 原子更新與鎖策略選型 (Optimistic & CAS) | 🔥 **進行中** | 實作 `Version` 樂觀鎖與單句 CAS 更新、建立精準選型決策樹 | 待考核 |
 | **階段 7** | 多機部署、分散式鎖與冪等防禦 (Distributed & Idempotency) | ⏳ **待解鎖** | 識破單機鎖多機失效、善用 DB `UNIQUE` / `sp_getapplock` / Redis 鎖與冪等鍵 | 待考核 |
 | **階段 8** | 終極實戰考核：併發風險鑑識與 Code Review 診斷官 | ⏳ **待解鎖** | 獨立審查 6 大實務系統案例，精準判斷「有無問題／該不該鎖／怎麼鎖」 | 待考核 |
 
@@ -90,14 +90,16 @@
 ## 📝 階段五：悲觀鎖實戰 (`UPDLOCK / HOLDLOCK / ROWLOCK / READPAST`)
 
 ### 學習里程碑
-- [ ] 任務 5.1：還原真實事故 —— 拆解 `Sys_DocNumberGen` 取號碰撞（`TPC7EAB0500220` 事件），理解為何 `UPDLOCK` 防死鎖、`HOLDLOCK` 防換日首筆重複插入
-- [ ] 任務 5.2：索引與鎖粒度的致命關係 —— 為什麼「沒有對應索引的 `UPDLOCK, HOLDLOCK`」會把行鎖擴大成表鎖？
-- [ ] 任務 5.3：單據防超收與防覆寫 —— `WITH (UPDLOCK, ROWLOCK)` 鎖定來源明細列 ＋ 拒絕用 Upsert (`AddOrUpdateTable`) 吞掉 `UNIQUE` 防線
-- [ ] 任務 5.4：多實例搶單佇列模式 —— `WITH (UPDLOCK, READPAST)` 如何讓多個背景 Worker 不互相卡死又能不重領任務
-- [ ] 任務 5.5：階段五晉級考核 —— 針對 4 個資料庫寫入場景寫出正確的鎖 Hint 與索引設計
+- [x] 任務 5.1：還原真實事故 —— 拆解 `Sys_DocNumberGen` 取號碰撞（`TPC7EAB0500220` 事件），理解為何 `UPDLOCK` 防死鎖、`HOLDLOCK` 防換日首筆重複插入
+- [x] 任務 5.2：索引與鎖粒度的致命關係 —— 為什麼「沒有對應索引的 `UPDLOCK, HOLDLOCK`」會把行鎖擴大成表鎖？
+- [x] 任務 5.3：單據防超收與防覆寫 —— `WITH (UPDLOCK, ROWLOCK)` 鎖定來源明細列 ＋ 拒絕用 Upsert (`AddOrUpdateTable`) 吞掉 `UNIQUE` 防線
+- [x] 任務 5.4：多實例搶單佇列模式 —— `WITH (UPDLOCK, READPAST)` 如何讓多個背景 Worker 不互相卡死又能不重領任務
+- [x] 任務 5.5：階段五晉級考核 —— 針對 4 個資料庫寫入場景寫出正確的鎖 Hint 與索引設計
 
 ### 答辯與評估記錄
-*(待解鎖)*
+- **2026-12-02（任務 5.1 ~ 5.2）**：學員精準推演出拿掉 `UPDLOCK` 只留 `HOLDLOCK` 會退化為雙邊 `S -> X` 升級死鎖；並正確設計 `(Prefix, DateKey)` 的 `UNIQUE` 複合索引，同時兼顧鎖粒度精準化與資料庫兜底防線。進入任務 5.3 & 5.4！
+- **2026-12-02（任務 5.3 ~ 5.4）**：學員正確理解 `READPAST` 僅適用於可跳過領取的佇列場景，若誤用於取號或扣庫存會因跳過被鎖列而漏扣或誤判無資料；並清楚掌握 `Upsert` 覆寫舊單據而吞掉 `UNIQUE` 防線的風險。進入任務 5.5 晉級考核！
+- **2026-12-02（任務 5.5 晉級考核 — 95/100）**：學員精準掌握四大悲觀鎖實戰場景：`UPDLOCK, HOLDLOCK`（小提醒：`UNIQUE` 索引應建於查詢鍵 `(DocType, DateStr)` 而非 `(DateStr, Seq)`）、`UPDLOCK, ROWLOCK` 防預算超支、`UPDLOCK, READPAST` 多實例搶單佇列、以及 `INSERT` + `UNIQUE` 防覆寫。Stage 5 通關，解鎖 Stage 6！
 
 ---
 
